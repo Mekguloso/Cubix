@@ -102,10 +102,26 @@ textarea{font:12px ui-monospace,monospace;resize:none;margin-bottom:6px}input[ty
  #emsg{left:calc(140px + env(safe-area-inset-left,0px));right:160px;bottom:calc(60px + env(safe-area-inset-bottom,0px))}
  .ipc{float:right;width:130px!important;height:142px!important;margin:0 0 8px 10px!important}
 }
+
+#ed.hid>.bar:not(#ebot),#ed.hid .pnl,#ed.hid #emsg{display:none!important}#ed.hid #ebot .btn:not(#ehide):not(#esave){display:none}
+/* telas deitadas baixas (celular com barra do navegador): editor compacto para sobrar espaço de visão */
+@media (orientation:landscape) and (max-height:520px){
+ #ed .bar{padding:3px 5px;border-radius:14px;gap:5px}#ed .btn{min-height:30px;padding:5px 8px;font-size:12px;border-radius:10px}
+ #ed>.bar:first-child{top:calc(4px + env(safe-area-inset-top,0px))!important}#ename{padding:4px 10px;font-size:13px}#einfo{font-size:11px}
+ #etools{top:calc(44px + env(safe-area-inset-top,0px))!important;bottom:46px!important;width:88px;gap:4px}
+ #estrip{top:calc(44px + env(safe-area-inset-top,0px))!important;bottom:46px!important;width:102px;gap:4px}
+ #etools>div,#estrip>div{gap:4px!important}#etools .btn,#estrip .btn{padding:5px 4px;font-size:12px}.sw{width:26px;height:26px;border-width:2px}
+ #ebot{left:calc(104px + env(safe-area-inset-left,0px))!important;right:calc(116px + env(safe-area-inset-right,0px))!important;bottom:calc(5px + env(safe-area-inset-bottom,0px))!important}#ebot .btn{padding:5px 2px}
+ .pnl{bottom:46px!important;max-height:calc(100vh - 96px);padding:8px;border-radius:16px}#emsg{bottom:calc(46px + env(safe-area-inset-bottom,0px));font-size:12px}
+}
+@media (orientation:landscape) and (max-height:340px){
+ #hub nav{gap:2px;padding:4px 3px;margin-top:4px;margin-bottom:4px}#hub nav button{padding:5px 2px;font-size:10px}#hub nav button i{font-size:17px}
+ #hub header{padding:3px 12px 0}.brand{font-size:16px}.logo{width:26px;height:26px}.pill,.ib{height:32px}.hero{padding:12px 16px}.hero h1{font-size:19px}.hero p{margin:4px 0 10px;font-size:12px}.btn{min-height:36px}
+}
 </style>
 </head>
 <body>
-<div id="splash"><svg class="logo" viewBox="0 0 32 32"><path d="M16 3l11.3 6.5v13L16 29 4.7 22.5v-13z" fill="#6c7bff"/><path d="M16 3l11.3 6.5L16 16 4.7 9.5z" fill="#cfd5ff"/><path d="M16 16v13l11.3-6.5v-13z" fill="#4452d6"/></svg><b>CUBIX</b><div class="bar2"><i></i></div><small>carregando…</small></div>
+<div id="splash"><svg class="logo" viewBox="0 0 32 32"><path d="M16 3l11.3 6.5v13L16 29 4.7 22.5v-13z" fill="#6c7bff"/><path d="M16 3l11.3 6.5L16 16 4.7 9.5z" fill="#cfd5ff"/><path d="M16 16v13l11.3-6.5v-13z" fill="#4452d6"/></svg><b>CUBIX</b><div class="bar2"><i></i></div><small>v1.3 · carregando…</small></div>
 <canvas id="cv"></canvas>
 
 <div id="hub" class="screen">
@@ -146,7 +162,7 @@ textarea{font:12px ui-monospace,monospace;resize:none;margin-bottom:6px}input[ty
   <p id="emsg"></p>
   <div id="props" class="pnl" hidden></div><div id="emore" class="pnl" hidden></div>
   <div class="bar" id="estrip" style="bottom:calc(62px + env(safe-area-inset-bottom,0px))"></div>
-  <div class="bar" id="ebot" style="bottom:calc(10px + env(safe-area-inset-bottom,0px))"><button class="btn alt" id="zin">＋</button><button class="btn alt" id="zout">－</button><button class="btn alt" id="undo">↶</button><button class="btn alt" id="redo">↷</button><button class="btn alt" id="more">⋯</button><button class="btn alt" id="etest">▶ Testar</button><button class="btn ok" id="esave">💾 Salvar</button></div>
+  <div class="bar" id="ebot" style="bottom:calc(10px + env(safe-area-inset-bottom,0px))"><button class="btn alt" id="ehide" title="Esconder menus">👁</button><button class="btn alt" id="zin">＋</button><button class="btn alt" id="zout">－</button><button class="btn alt" id="undo">↶</button><button class="btn alt" id="redo">↷</button><button class="btn alt" id="more">⋯</button><button class="btn alt" id="etest">▶ Testar</button><button class="btn ok" id="esave">💾 Salvar</button></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -224,7 +240,7 @@ function renderData(){const s=$('s-data');s.textContent='';
  im.onclick=async()=>{const code=ti.value.trim();if(code&&await tryAdm(code)){ms.textContent='Modo ADM ativado! Veja a aba ADM.';ti.value='';return}let c=null;try{c=clean(dec(ti.value))}catch(e){}if(!c){ms.textContent='Código inválido.';return}
   if(!im.dataset.s){im.dataset.s=1;im.textContent='Confirmar: substitui os dados atuais';return}
   apply(c);persist();renderData();ms.textContent='Backup restaurado!'};
- s.append(el('h2','Dados e backup'),st,sm,el('h2','Exportar'),ta,el('div',null,'row'),el('h2','Restaurar'),ti,el('div',null,'row'),ms);
+ s.append(el('p','Versão do jogo: 1.3 (editor compacto + botão 👁)','note'),el('h2','Dados e backup'),st,sm,el('h2','Exportar'),ta,el('div',null,'row'),el('h2','Restaurar'),ti,el('div',null,'row'),ms);
  s.children[s.children.length-5].append(cp);s.children[s.children.length-2].append(im)}
 let mode='hub';
 
@@ -454,11 +470,12 @@ function moreUI(){const p=$('emore');p.textContent='';const B2=(t,f)=>{const b=e
   B2('Girar mundo 90°',()=>bulkOp((x,y,z,c)=>[[z,y,NX-1-x,c.slice(0,3)+(+c[3]+1)%4]])),B2('Subir tudo',()=>bulkOp((x,y,z,c)=>[[x,Math.min(NY-1,y+1),z,c]])),B2('Descer tudo',()=>bulkOp((x,y,z,c)=>[[x,Math.max(0,y-1),z,c]])),
   B2('Preencher chão',()=>{bk=[...vox];const nv=[...vox],cell=''+shape+col+tx+rot;for(let x=0;x<NX;x++)for(let z=0;z<NX;z++)if(nv[vi(x,0,z)][0]==='0')nv[vi(x,0,z)]=cell;applyAll(nv)}),
   B2('Voltar ação',()=>{if(bk){const t=[...vox];applyAll(bk);bk=t}}),clr);p.append(el('b','Ações do mundo'),r,el('p','Preencher usa a forma, cor e textura escolhidas. Ações em massa não entram no Desfazer comum, mas "Voltar ação" desfaz a última.','note'))}
+$('ehide').onclick=()=>$('ed').classList.toggle('hid');
 $('more').onclick=()=>{const p=$('emore');if(p.hidden){moreUI();p.hidden=false}else p.hidden=true};
 buildStudio();
 const emsg=t=>$('emsg').textContent=t;
 function openEditor(id){editId=id;const g=games.find(x=>x.id===id);if(!(mode==='play'&&fromEd)){loadVox(g?g.w:null);$('ename').value=g?g.n:'Meu jogo'}
- yaw=.8;pitch=.7;dist=34;emsg('');$('emore').hidden=true;buildStudio();info();setMode('edit')}
+ yaw=.8;pitch=.7;dist=34;emsg('');$('ed').classList.remove('hid');$('emore').hidden=true;buildStudio();info();setMode('edit')}
 $('open3d').onclick=()=>openEditor(null);$('eexit').onclick=()=>setMode('hub');
 $('zin').onclick=()=>dist=Math.max(8,dist-4);$('zout').onclick=()=>dist=Math.min(50,dist+4);
 $('undo').onclick=()=>{const h=hist.pop();if(h){fut.push([h[0],vox[h[0]]]);undoing=true;vset(h[0],h[1]);undoing=false;info();deselect()}};
